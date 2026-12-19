@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Passciphr</title>
+
+        <style>
+            body {
+                font-family: Verdana, Geneva, Tahoma, sans-serif;
+            }
+
+            .container {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 5px;
+            }
+
+            .entry {
+                font-family: "Consolas", "Courier New", monospace;
+
+                display: flex;
+                flex-direction: row;
+
+                align-items: center;
+            }
+
+            .entry h2, .entry p {
+                margin: 0;
+                padding: 0;
+            }
+
+            .entry .codes {
+                display: flex;
+                flex-direction: column;
+
+                margin-left: 5px;
+            }
+
+            .footer {
+                width: 100%;
+
+                justify-content: center;
+
+                display: flex;
+                flex-direction: row;
+
+                gap: 15px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="header">
+            <h1>Passciphr</h1>
+            <p>Print this page in landscape and keep in a safe place. Anyone with this sheet can derive your passwords!</p>
+
+            <h3>Instructions</h3>
+            <ol>
+                <li>Write down the website name, for example wwwgooglecom or google. Keep it consistent!</li>
+                <li>Extend the name to the length of password you wish. Repeating the name is a common solution</li>
+                <li>Start at the first letter and the first code pair</li>
+                <li>Lookup the letter in the codes list below</li>
+                <li>Select a number and letter pair</li>
+                <li>Write down the letter and number attached to it.</li>
+                <li>Repeat 4-6 moving one letter at a time and using the last letters attached number to select the pair</li>
+            </ol>
+
+            <p>Save your new password somewhere safe. If you ever loose or forget your passwords, you can use this page to recover them</p>
+
+            <hr>
+        </div>
+
+        <div id="codes-container" class="container">
+            <!-- Codes generated here -->
+        </div>
+
+        <div class="footer">
+            <p id="date-stamp">Generated ...</p>
+            <p>•</p>
+            <p>DO NOT SHARE THIS PAGE</p>
+            <p>•</p>
+            <p>jkowski.com (2026)</p>
+        </div>
+    </body>
+
+    <script>
+        const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const PASS_CHARACTERS = ALPHABET + ALPHABET.toLowerCase() + "!@#$&*?+";
+        const CONTAINER = document.getElementById("codes-container");
+        const DATE_STAMP = document.getElementById("date-stamp");
+
+        DATE_STAMP.innerText = "Generated " + new Date().toLocaleDateString();
+
+        for (let chr_pos = 0; chr_pos < ALPHABET.length; chr_pos++) {
+            let chr = ALPHABET.charAt(chr_pos);
+
+            let random = new Uint8Array(20);
+            let random_pos = 0;
+            crypto.getRandomValues(random)
+
+            let entry = document.createElement("div")
+            entry.classList.add("entry")
+
+            let header = document.createElement("h2")
+            header.innerText = chr;
+
+            let codes = document.createElement("div")
+            codes.classList.add("codes")
+
+            let shift_numbers = document.createElement("p");
+            let pass_characters = document.createElement("p");
+
+            for (let i = 0; i < 10; i++) {
+                let shift_num = (random[random_pos++] % 9) + 1;
+                let pass_chr = PASS_CHARACTERS[random[random_pos++] % PASS_CHARACTERS.length];
+
+                // Prevent a position number from pointing to itself
+                if (shift_num === i) {
+                    if ((shift_num + 1) > 9) shift_num -= 1;
+                    else shift_num += 1;
+                }
+
+                shift_numbers.innerText += shift_num;
+                pass_characters.innerText += pass_chr;
+
+                if ((i + 1) % 2 === 0 && i !== 9) {
+                    shift_numbers.innerText += '-';
+                    pass_characters.innerText += '-';
+                }
+            }
+
+            entry.appendChild(header)
+
+            codes.appendChild(shift_numbers);
+            codes.appendChild(pass_characters);
+
+            entry.appendChild(codes)
+            CONTAINER.appendChild(entry);
+        }
+    </script>
+</html>
